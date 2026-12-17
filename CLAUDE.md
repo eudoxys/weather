@@ -62,14 +62,17 @@ docstring section headings. Match it; don't reformat code you aren't changing.
 python3 -m venv .venv && . .venv/bin/activate
 pip install --upgrade pip && pip install -e . pytest
 pytest            # offline, ~15 s
+pytest --cov      # with coverage (pip install pytest-cov; config in pyproject.toml)
 make docs         # pdoc into docs/ (gitignored; CI deploys it)
 ```
 
 Tests are fully offline (network and cache are mocked in
 `weather/_test/conftest.py`); `test_live.py` hits the NSRDB only when
 `~/.nsrdb/credentials.json` exists. CI (`validate.yaml`) runs pylint
-(informational) and pytest on Python 3.11–3.13; `deploy-pages.yaml` builds
-and publishes the docs.
+(informational) and pytest with coverage (informational) on Python 3.11–3.13,
+reporting coverage from 3.12; `deploy-pages.yaml` builds and publishes the
+docs and that coverage report (`/coverage/`, source of the README badge)
+after Validation passes on `main`.
 
 ## Known rough edges (don't "fix" silently; mention or ask)
 

@@ -1,5 +1,6 @@
 [![Validation](https://github.com/eudoxys/weather/actions/workflows/validate.yaml/badge.svg)](https://github.com/eudoxys/weather/actions/workflows/validate.yaml)
 [![Documentation](https://github.com/eudoxys/weather/actions/workflows/deploy-pages.yaml/badge.svg)](https://github.com/eudoxys/weather/actions/workflows/deploy-pages.yaml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fwww.eudoxys.com%2Fweather%2Fcoverage%2Fbadge.json)](https://www.eudoxys.com/weather/coverage/)
 
 US weather data accessor for bulk power systems modeling and simulation
 
@@ -51,6 +52,16 @@ fill out the form, and save the email and key you receive in
 The tests run offline against generated fixture data. The optional live
 NSRDB test runs only when NSRDB credentials are installed (`weather register`).
 See [`weather/_test/README.md`](weather/_test/README.md).
+
+## Test coverage
+
+    pip install pytest-cov
+    pytest --cov --cov-report=html   # report in htmlcov/
+
+CI measures coverage on every push and pull request to `main` (job summary
+and `coverage-report` artifact of the Validation workflow, Python 3.12). The
+report for `main` is published at https://www.eudoxys.com/weather/coverage/
+and feeds the Coverage badge above.
 
 ## Cache build
 
