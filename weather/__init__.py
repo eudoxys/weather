@@ -72,9 +72,12 @@ The following weather data are obtained:
 
   - `global_Wpms`: the global horizontal solar irradiance in Watts per square meter,
 
-  - `direct_Wpms`: the direct normal solar irradiance in Watts per square meter, and
+  - `direct_Wpms`: the direct normal solar irradiance in Watts per square meter,
 
-  - `diffuse_Wpms`: the global diffuse solar irradiance in Watts per square meter.
+  - `diffuse_Wpms`: the global diffuse solar irradiance in Watts per square meter, and
+
+  - `wind_mps`: the wind speed in meters per second (at the source's
+    measurement height, 10 m for both sources).
 
 The time index is provided in UTC. A year is defined as starting January 1 at
 midnight UTC and ending December 31 at 23:59:59 UTC regardless of the local
@@ -91,17 +94,17 @@ To print the reference weather for Alameda County CA use the command
 
 which outputs the following
 
-                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms
-    timestamp                                                                                       
-    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0
-    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0
-    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0
+                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms  wind_mps
+    timestamp                                                                                                 
+    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0       2.6
+    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0       2.1
+    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0       3.6
     .
     .
     .
-    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5
-    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5
-    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0
+    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5       8.2
+    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5       6.2
+    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0       5.7
 
 To access the same weather data using Python, use the command
 
@@ -110,21 +113,21 @@ To access the same weather data using Python, use the command
 
 which outputs the following
 
-                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms
-    timestamp                                                                                       
-    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0
-    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0
-    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0
-    2018-01-01 03:00:00+00:00              51.1         24.7          0.0          0.0           0.0
-    2018-01-01 04:00:00+00:00              51.1         26.0          0.0          0.0           0.0
-    ...                                     ...          ...          ...          ...           ...
-    2018-12-31 19:00:00+00:00              57.0         23.0        495.5        943.0          58.0
-    2018-12-31 20:00:00+00:00              57.9         21.2        523.5        951.0          61.5
-    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5
-    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5
-    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0
+                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms  wind_mps
+    timestamp                                                                                                 
+    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0       2.6
+    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0       2.1
+    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0       3.6
+    2018-01-01 03:00:00+00:00              51.1         24.7          0.0          0.0           0.0       4.6
+    2018-01-01 04:00:00+00:00              51.1         26.0          0.0          0.0           0.0       5.7
+    ...                                     ...          ...          ...          ...           ...       ...
+    2018-12-31 19:00:00+00:00              57.0         23.0        495.5        943.0          58.0       6.7
+    2018-12-31 20:00:00+00:00              57.9         21.2        523.5        951.0          61.5       7.2
+    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5       8.2
+    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5       6.2
+    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0       5.7
 
-    [8760 rows x 5 columns]
+    [8760 rows x 6 columns]
 
 Credentials
 -----------

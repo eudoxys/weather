@@ -1,6 +1,6 @@
 # eudoxys/weather — package design (draft 1)
 
-Status: draft, 2026-10-28; open question 3 revised 2026-11-02; reconstructed from the implementation (after #18),
+Status: draft, 2026-10-28; open question 3 revised 2026-11-02; wind speed added (decision 4) 2026-12-17; reconstructed from the implementation (after #18),
 not yet agreed with the maintainer. Where the code does not say why, the
 rationale is a best guess and is marked *(inferred)*.
 
@@ -15,10 +15,10 @@ WECC model, https://github.com/eudoxys/wecc).
 - **Actual weather:** NSRDB PSM4 aggregated data for a given year, at the
   county latitude/longitude, downloaded through `pvlib`.
 
-Variables: dry-bulb temperature, relative humidity, and global horizontal,
-direct normal, and diffuse horizontal irradiance.
+Variables: dry-bulb temperature, relative humidity, global horizontal,
+direct normal, and diffuse horizontal irradiance, and wind speed.
 
-Excluded: wind, pressure, precipitation, and other source variables;
+Excluded: wind direction, pressure, precipitation, and other source variables;
 sub-hourly data; forecasts; spatial averaging within a county; weather for
 locations other than counties. County identities, coordinates, and time
 zones live in `eudoxys/fips`; caching and the data archive live in
@@ -38,7 +38,7 @@ reversed decision in place and note the date.
 | 1 | `Weather` is a `pandas.DataFrame` subclass; constructing it returns the data. |
 | 2 | One weather point per county: the county's COMstock file, or the NSRDB cell at the county `LAT`/`LON` from `fips`. |
 | 3 | `year=None` selects reference weather (COMstock AMY2018); an integer `year` selects NSRDB actual weather for that year. |
-| 4 | Five output columns with units in their names: `temperature_degF`, `humidity_pc`, `global_Wpms`, `direct_Wpms`, `diffuse_Wpms`. |
+| 4 | Six output columns with units in their names: `temperature_degF`, `humidity_pc`, `global_Wpms`, `direct_Wpms`, `diffuse_Wpms`, `wind_mps` (revised 2026-12-17, #26; was five columns without wind speed). Wind speed stays in m/s as both sources deliver it. |
 | 5 | Temperatures are converted to °F; all values are rounded to 0.1. |
 | 6 | Index is tz-aware UTC, named `timestamp`, hourly, hour-beginning. A year is January 1 00:00 UTC to December 31 23:00 UTC regardless of local time zone (8760 or 8784 rows). |
 | 7 | Reference timestamps (local standard time, hour-ending) are shifted to UTC hour-beginning using the **county** `TZOFFSET` from `fips` (revised 2026-10-27, #3; was the state time zone). |
@@ -87,7 +87,7 @@ returns a `Weather` frame (a `pandas.DataFrame`) with
 
 | class | columns |
 |---|---|
-| `Weather` | `temperature_degF`, `humidity_pc`, `global_Wpms`, `direct_Wpms`, `diffuse_Wpms` |
+| `Weather` | `temperature_degF`, `humidity_pc`, `global_Wpms`, `direct_Wpms`, `diffuse_Wpms`, `wind_mps` |
 
 Nothing is composed from parts: each object is one county and one year.
 
@@ -106,7 +106,7 @@ The archive is itself built by this package (`refresh=True` from
 1. **Cache.** Build the cache key `[ST, COUNTY, "W.csv.gz" | "W_{year}.csv.gz"]`. Unless `refresh`, fetch it from the archive if not local and read it; on a read error delete it and continue.
 2. **Locate the county.** Look up FIPS, `LAT`/`LON`, and `TZOFFSET` in `fips`.
 3. **Reference path.** Read the COMstock CSV (date/time, dry bulb °C, RH %, GHI, DNI, DHI); shift the index by `-(TZOFFSET + 1)` hours to UTC hour-beginning; rename columns; convert °C → °F; round to 0.1; rotate 2019 hours to 2018.
-4. **NSRDB path.** Request the five variables for the county point and year; keep and rename them; convert °C → °F; round to 0.1; shift the index by −30 minutes.
+4. **NSRDB path.** Request the six variables for the county point and year; keep and rename them; convert °C → °F; round to 0.1; shift the index by −30 minutes.
 5. **Save.** Sort the index, name it `timestamp`, and write the gzipped CSV to the cache.
 
 No reconciliation: differences between reference and NSRDB weather, or
@@ -126,15 +126,16 @@ Key: `timestamp` (one row per hour of the calendar year, UTC).
 | `global_Wpms` | float64 | global horizontal irradiance, W/m² |
 | `direct_Wpms` | float64 | direct normal irradiance, W/m² |
 | `diffuse_Wpms` | float64 | diffuse horizontal irradiance, W/m² |
+| `wind_mps` | float64 | wind speed, m/s (10 m above ground in both sources) |
 
 Example rows (real output, `Weather("CA","Alameda")`):
 
 ```
-                           temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms
-timestamp
-2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0
-2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0
-2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0
+                           temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms  wind_mps
+timestamp          
+2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0       2.6
+2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0       2.1
+2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0       3.6
 ```
 
 ## Files and formats

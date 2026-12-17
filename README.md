@@ -4,8 +4,8 @@
 
 US weather data accessor for bulk power systems modeling and simulation
 
-`weather` produces hourly county weather (temperature, humidity, and global,
-direct, and diffuse solar irradiance) on a UTC time index, from the
+`weather` produces hourly county weather (temperature, humidity, global,
+direct, and diffuse solar irradiance, and wind speed) on a UTC time index, from the
 RESstock/COMstock 2018 reference weather or, for a given year, from the NSRDB.
 It is for modelers who need consistent weather inputs for load and power
 system studies.
@@ -87,17 +87,17 @@ Get the Alameda County CA reference weather data
 
 Outputs
 
-                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms
-    timestamp                                                                                       
-    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0
-    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0
-    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0
+                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms  wind_mps
+    timestamp                                                                                                 
+    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0       2.6
+    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0       2.1
+    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0       3.6
     .
     .
     .
-    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5
-    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5
-    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0
+    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5       8.2
+    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5       6.2
+    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0       5.7
 
 ## Python code
 
@@ -108,21 +108,21 @@ Get the reference weather data frame Alameda County CA.
 
 Outputs
 
-                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms
-    timestamp                                                                                       
-    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0
-    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0
-    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0
-    2018-01-01 03:00:00+00:00              51.1         24.7          0.0          0.0           0.0
-    2018-01-01 04:00:00+00:00              51.1         26.0          0.0          0.0           0.0
-    ...                                     ...          ...          ...          ...           ...
-    2018-12-31 19:00:00+00:00              57.0         23.0        495.5        943.0          58.0
-    2018-12-31 20:00:00+00:00              57.9         21.2        523.5        951.0          61.5
-    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5
-    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5
-    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0
+                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms  wind_mps
+    timestamp                                                                                                 
+    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0       2.6
+    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0       2.1
+    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0       3.6
+    2018-01-01 03:00:00+00:00              51.1         24.7          0.0          0.0           0.0       4.6
+    2018-01-01 04:00:00+00:00              51.1         26.0          0.0          0.0           0.0       5.7
+    ...                                     ...          ...          ...          ...           ...       ...
+    2018-12-31 19:00:00+00:00              57.0         23.0        495.5        943.0          58.0       6.7
+    2018-12-31 20:00:00+00:00              57.9         21.2        523.5        951.0          61.5       7.2
+    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5       8.2
+    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5       6.2
+    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0       5.7
 
-    [8760 rows x 5 columns]
+    [8760 rows x 6 columns]
 
 # Data sources
 

@@ -34,7 +34,7 @@ def test_print_output(reference_source, tmp_path, suffix, compression):
     assert cli.main("print", "-S", "CA", "-C", "Alameda", "-o", output) == cli.E_OK
     data = pd.read_csv(output, index_col=["timestamp"], parse_dates=["timestamp"],
         compression=compression)
-    assert data.shape == (HOURS, 5)
+    assert data.shape == (HOURS, len(COLUMNS))
     assert list(data.columns) == COLUMNS
     if compression:
         with open(output, "rb") as fh:
@@ -99,8 +99,8 @@ def test_print_variable(reference_source, capsys):
 def test_unknown_variable(reference_source, capsys):
     reference_source("CA", "Alameda")
     assert cli.main("print", "-S", "CA", "-C", "Alameda",
-        "-V", "wind_mps") == cli.E_FAILED
-    assert "wind_mps" in capsys.readouterr().err
+        "-V", "pressure_hPa") == cli.E_FAILED
+    assert "pressure_hPa" in capsys.readouterr().err
 
 def test_plot_show(reference_source, monkeypatch):
     """`plot` without `--output` shows the plot and returns `E_OK`"""

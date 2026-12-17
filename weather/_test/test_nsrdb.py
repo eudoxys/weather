@@ -29,7 +29,7 @@ def test_county_latlon(nsrdb, state, county):
 @pytest.mark.parametrize("year,hours", [(2019, 8760), (2020, 8784)])
 def test_shape_and_columns(nsrdb, year, hours):
     data = Weather("CA", "Alameda", year=year)
-    assert data.shape == (hours, 5)
+    assert data.shape == (hours, len(COLUMNS))
     assert list(data.columns) == COLUMNS
     assert data.index.name == "timestamp"
     assert str(data.index.tz) == "UTC"
@@ -74,3 +74,11 @@ def test_missing_column(nsrdb, monkeypatch):
         lambda *a, **k: original(*a, **k).drop(columns=["dhi"]))
     with pytest.raises(RuntimeError, match=r"missing column\(s\) \['dhi'\]"):
         Weather("CA", "Alameda", year=2019)
+
+def test_wind_speed(nsrdb):
+    """Wind speed is requested from the NSRDB in m/s and rounded (#26)"""
+    data = Weather("CA", "Alameda", year=2019)
+    assert "wind_speed" in nsrdb[0]["parameters"]
+    hours = np.arange(8760)
+    np.testing.assert_allclose(data["wind_mps"].values,
+        (4 + 3*np.cos(2*np.pi*hours/24)).round(3).round(1))

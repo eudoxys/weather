@@ -36,6 +36,7 @@ def test_nsrdb_live(monkeypatch):
     monkeypatch.setattr(ww, "nsrdb_credentials", _credentials)
     monkeypatch.setattr(ww.pvlib.iotools, "get_nsrdb_psm4_aggregated", _REAL_PSM4)
     data = ww.Weather("CA", "Alameda", year=2020, refresh=True)
-    assert data.shape == (8784, 5)
+    assert data.shape == (8784, 6)
     assert data["temperature_degF"].between(0, 120).all()
     assert data["humidity_pc"].between(0, 100).all()
+    assert data["wind_mps"].between(0, 75).all()

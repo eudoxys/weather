@@ -55,7 +55,7 @@ test_reference.py
 -----------------
 
 RESstock/COMstock reference weather from generated source files: shape and
-columns, UTC hourly index, rounding, Celsius to Fahrenheit, the county time
+columns, UTC hourly index, rounding, Celsius to Fahrenheit, wind speed, the county time
 zone shift to UTC start-of-interval, wrapping of year-end hours to the start
 of the year, and the error raised when the download fails. Fast, offline.
 
@@ -67,7 +67,7 @@ test_nsrdb.py
 NSRDB actual weather with the download mocked: the county latitude and
 longitude passed to the request, shape and columns for leap and non-leap
 years, the shift from mid-interval (HH:30) to start-of-interval timestamps,
-Celsius to Fahrenheit, and the errors raised when the download fails or
+Celsius to Fahrenheit, the wind speed request and values, and the errors raised when the download fails or
 returns empty data or data missing a column. Fast, offline.
 
 	pytest weather/_test/test_nsrdb.py
