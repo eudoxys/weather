@@ -12,6 +12,14 @@ From the repository root:
 or `make test`, which installs non-editable into `.venv` and runs the same
 tests with `MPLBACKEND=Agg`.
 
+Coverage (settings in `pyproject.toml` under `[tool.coverage.*]`):
+
+	pip install pytest-cov
+	pytest --cov --cov-report=term --cov-report=html   # report in htmlcov/
+
+CI runs the tests with coverage; the report for `main` is published at
+https://www.eudoxys.com/weather/coverage/. Coverage is informational.
+
 All tests except `test_live.py` run offline in about 15 seconds. The
 `offline` fixture in `conftest.py` is applied to every test and:
 
