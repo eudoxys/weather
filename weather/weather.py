@@ -55,8 +55,7 @@ To get the actual weather data for Alameda County CA in 2020 use the command
     from weather import Weather
     Weather("CA","Alameda",year=2020)
 
-which outputs the following (2020 is a leap year, so there are 8784 hours;
-the `wind_mps` column added in #26 is not yet shown in this example)
+which outputs the following (2020 is a leap year, so there are 8784 hours)
 
                                temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms  wind_mps
     timestamp                                                                                                 
