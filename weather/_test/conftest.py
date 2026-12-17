@@ -49,6 +49,7 @@ COLUMNS = [
     "global_Wpms",
     "direct_Wpms",
     "diffuse_Wpms",
+    "wind_mps",
     ]
 """Columns of a `Weather` data frame"""
 
@@ -66,7 +67,7 @@ def reference_frame():
             periods=HOURS, freq="h").strftime("%Y-%m-%d %H:%M:%S"),
         "Dry Bulb Temperature [°C]": (10 + 15*np.sin(2*np.pi*hours/HOURS)).round(2),
         "Relative Humidity [%]": (50 + 30*np.cos(2*np.pi*hours/24)).round(3),
-        "Wind Speed [m/s]": 3.0,
+        "Wind Speed [m/s]": (3 + 2*np.sin(2*np.pi*hours/24)).round(3),
         "Wind Direction [Deg]": 180.0,
         "Global Horizontal Radiation [W/m2]": (hours % 24 * 12.345).round(3),
         "Direct Normal Radiation [W/m2]": hours.astype(float),
@@ -147,7 +148,7 @@ def nsrdb(monkeypatch):
             "ghi": (hours % 24 * 10.55).round(2),
             "dni": hours.astype(float),
             "dhi": (hours % 24 * 2.25).round(2),
-            "wind_speed": 2.0,
+            "wind_speed": (4 + 3*np.cos(2*np.pi*hours/24)).round(3),
             }, index=index)
         return data, {"latitude": latitude, "longitude": longitude}
 

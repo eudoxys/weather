@@ -17,7 +17,7 @@ def test_shape_and_columns(reference_source, state, county):
     reference_source(state, county)
     data = Weather(state, county)
     assert isinstance(data, pd.DataFrame)
-    assert data.shape == (HOURS, 5)
+    assert data.shape == (HOURS, len(COLUMNS))
     assert list(data.columns) == COLUMNS
 
 @pytest.mark.parametrize("state,county", COUNTIES)
@@ -83,3 +83,10 @@ def test_download_failure(offline):
     with pytest.raises(RuntimeError, match="reference weather download") as err:
         Weather("CA", "Alameda")
     assert err.value.__cause__ is not None
+
+def test_wind_speed(reference_source):
+    """Wind speed is taken from the source in m/s and rounded (#26)"""
+    source = reference_source("CA", "Alameda")
+    data = Weather("CA", "Alameda").set_index("direct_Wpms").sort_index()
+    np.testing.assert_allclose(data["wind_mps"].values,
+        source["Wind Speed [m/s]"].round(1).values)

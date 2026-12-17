@@ -35,7 +35,7 @@ Sibling Eudoxys dependencies:
 ## Core conventions
 
 - Output columns, in order: `temperature_degF`, `humidity_pc`,
-  `global_Wpms`, `direct_Wpms`, `diffuse_Wpms` (units in the names), values
+  `global_Wpms`, `direct_Wpms`, `diffuse_Wpms`, `wind_mps` (units in the names), values
   rounded to 0.1.
 - Index: tz-aware UTC, named `timestamp`, hourly, **hour-beginning**. The
   reference source is local standard time hour-ending and is shifted by the
@@ -43,7 +43,7 @@ Sibling Eudoxys dependencies:
   start of 2018. NSRDB rows (HH:30) are moved back 30 minutes.
 - Cache: `Cache([ST, COUNTY, "W.csv.gz" | "W_{year}.csv.gz"], package="weather",
   version=_version)`. Bump `_version` in `weather/weather.py` when the cached
-  format or its contents change (it is 1 since the county time zone fix, #3).
+  format or its contents change (it is 2 since wind speed was added, #26).
   Unreadable cache files are deleted and rebuilt.
 - Download failures and invalid downloaded data raise `RuntimeError` with
   the cause chained; don't use `assert` for data validation (`python -O`

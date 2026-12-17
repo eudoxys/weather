@@ -12,6 +12,8 @@
 
 - [ ] Allow NSRDB credentials from environment variables (#13)
 
+- [x] Wind speed column `wind_mps` (#26; see `weather.weather.Weather`)
+
 # Fixes
 
 - [x] Clear error when NSRDB credentials are missing (#4; see `weather.weather.nsrdb_credentials`)

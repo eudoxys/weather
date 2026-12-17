@@ -90,6 +90,7 @@ def _(mo):
         "Global horizontal irradiance (W/m^2)": "global_Wpms",
         "Diffuse horizontal irradiance (W/m^2)": "diffuse_Wpms",
         "Direct normal irradiance (W/m^2)": "direct_Wpms",
+        "Wind speed (m/s)": "wind_mps",
     },value="Temperature (degF)")
     return (data_ui,)
 

@@ -34,28 +34,29 @@ use the command
 
 which outputs the following
 
-                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms
-    timestamp                                                                                       
-    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0
-    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0
-    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0
-    2018-01-01 03:00:00+00:00              51.1         24.7          0.0          0.0           0.0
-    2018-01-01 04:00:00+00:00              51.1         26.0          0.0          0.0           0.0
-    ...                                     ...          ...          ...          ...           ...
-    2018-12-31 19:00:00+00:00              57.0         23.0        495.5        943.0          58.0
-    2018-12-31 20:00:00+00:00              57.9         21.2        523.5        951.0          61.5
-    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5
-    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5
-    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0
+                               temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms  wind_mps
+    timestamp                                                                                                 
+    2018-01-01 00:00:00+00:00              54.0         23.4         40.5         63.0          32.0       2.6
+    2018-01-01 01:00:00+00:00              52.0         26.3          2.0         12.0           2.0       2.1
+    2018-01-01 02:00:00+00:00              51.1         28.6          0.0          0.0           0.0       3.6
+    2018-01-01 03:00:00+00:00              51.1         24.7          0.0          0.0           0.0       4.6
+    2018-01-01 04:00:00+00:00              51.1         26.0          0.0          0.0           0.0       5.7
+    ...                                     ...          ...          ...          ...           ...       ...
+    2018-12-31 19:00:00+00:00              57.0         23.0        495.5        943.0          58.0       6.7
+    2018-12-31 20:00:00+00:00              57.9         21.2        523.5        951.0          61.5       7.2
+    2018-12-31 21:00:00+00:00              57.9         21.2        489.5        927.0          63.5       8.2
+    2018-12-31 22:00:00+00:00              57.9         20.3        397.5        880.0          58.5       6.2
+    2018-12-31 23:00:00+00:00              57.0         20.9        254.0        746.0          52.0       5.7
 
-    [8760 rows x 5 columns]
+    [8760 rows x 6 columns]
 
 To get the actual weather data for Alameda County CA in 2020 use the command
 
     from weather import Weather
     Weather("CA","Alameda",year=2020)
 
-which outputs the following (2020 is a leap year, so there are 8784 hours)
+which outputs the following (2020 is a leap year, so there are 8784 hours;
+the `wind_mps` column added in #26 is not yet shown in this example)
 
                                temperature_degF  humidity_pc  global_Wpms  direct_Wpms  diffuse_Wpms
     timestamp                                                                                       
@@ -137,7 +138,7 @@ import pvlib
 from cache import Cache
 from fips.counties import Counties, County
 
-_version = 1 # cache schema version (1: reference weather uses the county time zone, #3)
+_version = 2 # cache schema version (1: reference weather uses the county time zone, #3; 2: wind speed, #26)
 
 CREDENTIALS = "{HOME}/.nsrdb/credentials.json"
 """Location of credentials file"""
@@ -228,7 +229,7 @@ def nsrdb_weather(
     """
     email, api_key = nsrdb_credentials()
     # Pull from API and save locally
-    columns = ["temp_air","relative_humidity","ghi", "dni", "dhi",]
+    columns = ["temp_air","relative_humidity","ghi", "dni", "dhi","wind_speed",]
     psm4, _= pvlib.iotools.get_nsrdb_psm4_aggregated(
         lat,
         lon,
@@ -350,6 +351,7 @@ class Weather(pd.DataFrame):
                             "Global Horizontal Radiation [W/m2]", 
                             "Direct Normal Radiation [W/m2]",
                             "Diffuse Horizontal Radiation [W/m2]",
+                            "Wind Speed [m/s]",
                             ],
                         index_col=["date_time"]
                         )
@@ -360,19 +362,28 @@ class Weather(pd.DataFrame):
                 # fix the timezone
                 data.index = pd.DatetimeIndex(data.index,tz=pytz.UTC) - dt.timedelta(hours=tzoffset+1)
 
-                # rename the columns
+                # rename and reorder the columns (`usecols` keeps the file's order)
+                data = data[[
+                    "Dry Bulb Temperature [°C]",
+                    "Relative Humidity [%]",
+                    "Global Horizontal Radiation [W/m2]",
+                    "Direct Normal Radiation [W/m2]",
+                    "Diffuse Horizontal Radiation [W/m2]",
+                    "Wind Speed [m/s]",
+                    ]]
                 data.columns = [
                     "temperature_degF",
                     "humidity_pc",
                     "global_Wpms",
                     "direct_Wpms",
                     "diffuse_Wpms",
+                    "wind_mps",
                     ]
 
                 # convert to Fahrenheit
                 data["temperature_degF"] = (data["temperature_degF"]*9/5+32).round(1)
 
-                # round the humidity and solar values
+                # round the humidity, solar, and wind values
                 data = data.round(1)
 
                 # rotate the records so they're all in the same year
@@ -399,6 +410,7 @@ class Weather(pd.DataFrame):
                     "ghi":"global_Wpms",
                     "dni":"direct_Wpms",
                     "dhi":"diffuse_Wpms",
+                    "wind_speed":"wind_mps",
                 }
                 missing = [x for x in columns if x not in data.columns]
                 if missing:

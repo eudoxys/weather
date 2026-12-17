@@ -9,7 +9,7 @@ import pytest
 import cache.cache
 from weather import Weather
 
-from conftest import reference_filename, weather_cache
+from conftest import COLUMNS, reference_filename, weather_cache
 
 def remove_source(offline, state, county):
     os.remove(os.path.join(offline, reference_filename(state, county)))
@@ -94,4 +94,4 @@ def test_refresh_skips_archive(reference_source, offline, tmp_path, monkeypatch)
     monkeypatch.setattr(cache.cache, "ARCHIVES",
         [pathlib.Path(tmp_path / "archive").as_uri() + "/{package}/{path}"])
     data = Weather("CA", "Alameda", refresh=True)
-    assert data.shape == (8760, 5)
+    assert data.shape == (8760, len(COLUMNS))
